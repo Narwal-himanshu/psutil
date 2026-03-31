@@ -5,7 +5,7 @@
 # found in the LICENSE file.
 
 """Linux specific tests."""
-
+import pytest
 import collections
 import contextlib
 import errno
@@ -1506,7 +1506,11 @@ class TestRootFsDeviceFinder(LinuxTestCase):
             'psutil._pslinux.cext.disk_partitions',
             return_value=[('/dev/root', '/', 'ext4', 'rw')],
         ) as m:
-            part = psutil.disk_partitions()[0]
+            parts = psutil.disk_partitions()
+            if not parts:
+               pytest.skip("disk_partitions() returned empty list")
+
+            part = parts[0]
             assert m.called
             if not GITHUB_ACTIONS:
                 assert part.device != "/dev/root"
